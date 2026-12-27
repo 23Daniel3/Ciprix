@@ -151,7 +151,7 @@ public abstract class CiprixRobot extends LoggedRobot {
 
   private void startAdvantageKit() {
     Logger.recordMetadata("ProjectName", getProjectName());
-    Logger.recordMetadata("BuildTime", Instant.now().toString());
+    Logger.recordMetadata("BootTime", Instant.now().toString());
     Runnable customStarter = loggerStarter;
     if (customStarter != null) {
       customStarter.run();
