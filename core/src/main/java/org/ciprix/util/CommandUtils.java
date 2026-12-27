@@ -4,9 +4,6 @@ import static edu.wpi.first.util.ErrorMessages.requireNonNullParam;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.Subsystem;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Small helpers that build on {@link Command} composition. */
@@ -38,18 +35,14 @@ public final class CommandUtils {
       throw new IllegalArgumentException("withTimeoutThen: seconds must be >= 0, got " + seconds);
     }
 
-    Set<Subsystem> requirements = new HashSet<>(command.getRequirements());
-    requirements.addAll(onTimeout.getRequirements());
-
-    return Commands.defer(
-            () -> {
-              AtomicBoolean timedOut = new AtomicBoolean(false);
-              Command clock =
-                  Commands.waitSeconds(seconds).andThen(Commands.runOnce(() -> timedOut.set(true)));
-              return Commands.race(command, clock)
-                  .andThen(Commands.either(onTimeout, Commands.none(), timedOut::get));
-            },
-            requirements)
+    // Composed once: WPILib rejects composing the same command instances again on a later run.
+    AtomicBoolean timedOut = new AtomicBoolean();
+    Command clock =
+        Commands.waitSeconds(seconds).andThen(Commands.runOnce(() -> timedOut.set(true)));
+    return Commands.sequence(
+            Commands.runOnce(() -> timedOut.set(false)),
+            Commands.race(command, clock),
+            Commands.either(onTimeout, Commands.none(), timedOut::get))
         .withName("withTimeoutThen(" + command.getName() + ", " + seconds + " s)");
   }
 }

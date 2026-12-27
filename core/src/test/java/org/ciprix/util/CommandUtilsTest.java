@@ -155,4 +155,22 @@ class CommandUtilsTest {
     loop.poll();
     assertFalse(held.isScheduled());
   }
+
+  @Test
+  void withTimeoutThenCanBeScheduledAgain() {
+    AtomicInteger safety = new AtomicInteger();
+    Command guarded =
+        CommandUtils.withTimeoutThen(
+            Commands.idle(), 1.0, Commands.runOnce(safety::incrementAndGet));
+
+    for (int run = 1; run <= 2; run++) {
+      CommandScheduler.getInstance().schedule(guarded);
+      CommandScheduler.getInstance().run();
+      SimHooks.stepTiming(1.5);
+      for (int i = 0; i < 5; i++) {
+        CommandScheduler.getInstance().run();
+      }
+      assertEquals(run, safety.get());
+    }
+  }
 }

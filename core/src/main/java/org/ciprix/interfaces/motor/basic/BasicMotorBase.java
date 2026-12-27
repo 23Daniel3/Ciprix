@@ -425,6 +425,9 @@ public abstract class BasicMotorBase implements BasicMotorIO {
       throw new IllegalArgumentException(
           "setOutputRange: need -1 <= min <= 0 <= max <= 1, got " + min + " and " + max);
     }
+    if (min == minOutput && max == maxOutput) {
+      return; // Safe to call every cycle without re-configuring the controller.
+    }
     applyHardwareOutputRange(min, max);
   }
 

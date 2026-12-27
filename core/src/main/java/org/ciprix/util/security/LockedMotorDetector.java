@@ -60,11 +60,14 @@ public class LockedMotorDetector implements BooleanSupplier {
    * <pre>{@code
    * LockedMotorDetector locked = new LockedMotorDetector(0.5, 1.0);
    * locked.asTrigger().onTrue(
-   *     LockedMotorDetector.reverseBriefly(motor::runPercentOutput, motor::stop, -0.3, 0.4));
+   *     LockedMotorDetector.reverseBriefly(motor::runPercentOutput, motor::stop, -0.3, 0.4, intake));
    * }</pre>
    *
    * <p>Bind it with {@code onTrue}, not {@code whileTrue}: the reversal makes the motor move, which
    * clears the lock while the command is still running.
+   *
+   * <p>Pass the owning subsystem as a requirement, and make sure its {@code periodic()} or state
+   * machine does not command the motor while the reversal runs, or the two commands alternate.
    *
    * @param runPercent sends a percent output to the motor, for example {@code
    *     motor::runPercentOutput}
