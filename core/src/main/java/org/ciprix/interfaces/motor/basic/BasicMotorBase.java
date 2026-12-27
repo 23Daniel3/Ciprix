@@ -409,6 +409,28 @@ public abstract class BasicMotorBase implements BasicMotorIO {
     return Math.max(-nominalVolts, Math.min(nominalVolts, scaled));
   }
 
+  /**
+   * Sets the output range at runtime, for example to limit a mechanism while a fine-adjust mode is
+   * active. This is a remap, not a clamp: a request of {@code 1.0} from {@link
+   * #runPercentOutput(double)} becomes {@code max}, {@code -1.0} becomes {@code min}, and values in
+   * between are scaled proportionally (see {@link #mapOutput(double)}). The command in effect is
+   * sent again with the new range on the next cycle.
+   *
+   * @param min output for a request of -1.0, between -1.0 and 0.0 (0.0 allows forward only)
+   * @param max output for a request of 1.0, between 0.0 and 1.0 (0.0 allows reverse only)
+   * @throws IllegalArgumentException if the range is outside those limits
+   */
+  public final void setOutputRange(double min, double max) {
+    if (!(min >= -1.0 && min <= 0.0 && max >= 0.0 && max <= 1.0)) {
+      throw new IllegalArgumentException(
+          "setOutputRange: need -1 <= min <= 0 <= max <= 1, got " + min + " and " + max);
+    }
+    if (min == minOutput && max == maxOutput) {
+      return; // Safe to call every cycle without re-configuring the controller.
+    }
+    applyHardwareOutputRange(min, max);
+  }
+
   /** Re-checks the dashboard entries of the output range and current limit (tuning mode only). */
   protected final void checkConfigTuning() {
     if (!CiprixSettings.isTuningMode()) {

@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.Celsius;
 import static edu.wpi.first.units.Units.Volts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.wpi.first.hal.HAL;
@@ -133,6 +134,23 @@ class BasicMotorBaseTest {
     motor.runPercentOutput(-1.0);
     motor.runPercentOutput(5.0); // clamped to 1 first
     assertEquals(List.of("P 0.8", "P -0.5", "P 0.8"), motor.calls);
+  }
+
+  @Test
+  void outputRangeCanBeChangedAtRuntimeAndResendsTheCommand() {
+    FakeMotor motor = new FakeMotor(new BasicMotorConfig());
+    motor.runPercentOutput(1.0);
+    motor.setOutputRange(-0.5, 0.25);
+    motor.read(); // the next cycle sends the command again with the new range
+    assertEquals(List.of("P 1.0", "P 0.25"), motor.calls);
+
+    motor.runPercentOutput(-1.0);
+    assertEquals(List.of("P 1.0", "P 0.25", "P -0.5"), motor.calls);
+
+    assertThrows(IllegalArgumentException.class, () -> motor.setOutputRange(-1.5, 0.5));
+    assertThrows(IllegalArgumentException.class, () -> motor.setOutputRange(0.1, 1.0));
+    assertThrows(IllegalArgumentException.class, () -> motor.setOutputRange(-1.0, 1.2));
+    assertEquals(3, motor.calls.size());
   }
 
   @Test

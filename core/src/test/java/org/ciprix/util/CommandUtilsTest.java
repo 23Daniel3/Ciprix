@@ -72,6 +72,61 @@ class CommandUtilsTest {
   }
 
   @Test
+  void withTimeoutThenRunsTheSafetyActionOnlyWhenTheTimeLimitIsHit() {
+    AtomicInteger ended = new AtomicInteger();
+    AtomicInteger interrupted = new AtomicInteger();
+    AtomicInteger safety = new AtomicInteger();
+    Command slow =
+        Commands.run(() -> {})
+            .finallyDo(
+                (boolean wasInterrupted) -> {
+                  ended.incrementAndGet();
+                  if (wasInterrupted) {
+                    interrupted.incrementAndGet();
+                  }
+                });
+    Command guarded =
+        CommandUtils.withTimeoutThen(slow, 1.0, Commands.runOnce(safety::incrementAndGet));
+
+    CommandScheduler.getInstance().schedule(guarded);
+    CommandScheduler.getInstance().run();
+    SimHooks.stepTiming(0.5);
+    CommandScheduler.getInstance().run();
+    assertTrue(guarded.isScheduled());
+    assertEquals(0, safety.get());
+
+    // The time limit, then the safety action, take a few scheduler cycles to hand over.
+    SimHooks.stepTiming(0.6);
+    for (int i = 0; i < 5; i++) {
+      CommandScheduler.getInstance().run();
+    }
+    assertFalse(guarded.isScheduled());
+    assertEquals(1, safety.get());
+    assertEquals(1, ended.get());
+    assertEquals(1, interrupted.get());
+  }
+
+  @Test
+  void withTimeoutThenDoesNotRunTheSafetyActionWhenTheCommandFinishesFirst() {
+    AtomicInteger safety = new AtomicInteger();
+    Command quick = Commands.waitSeconds(0.2);
+    Command guarded =
+        CommandUtils.withTimeoutThen(quick, 1.0, Commands.runOnce(safety::incrementAndGet));
+
+    CommandScheduler.getInstance().schedule(guarded);
+    CommandScheduler.getInstance().run();
+    SimHooks.stepTiming(0.3);
+    CommandScheduler.getInstance().run();
+    CommandScheduler.getInstance().run();
+    assertFalse(guarded.isScheduled());
+
+    // Let the full time limit pass; the safety action must still not run.
+    SimHooks.stepTiming(2.0);
+    CommandScheduler.getInstance().run();
+    assertEquals(0, safety.get());
+  }
+
+  @Test
   void cheesyTriggerReschedulesAnInterruptedCommandWhileHeld() {
     EventLoop loop = new EventLoop();
     AtomicBoolean pressed = new AtomicBoolean(false);
@@ -99,5 +154,23 @@ class CommandUtilsTest {
     // Released: a later cancel is not undone.
     loop.poll();
     assertFalse(held.isScheduled());
+  }
+
+  @Test
+  void withTimeoutThenCanBeScheduledAgain() {
+    AtomicInteger safety = new AtomicInteger();
+    Command guarded =
+        CommandUtils.withTimeoutThen(
+            Commands.idle(), 1.0, Commands.runOnce(safety::incrementAndGet));
+
+    for (int run = 1; run <= 2; run++) {
+      CommandScheduler.getInstance().schedule(guarded);
+      CommandScheduler.getInstance().run();
+      SimHooks.stepTiming(1.5);
+      for (int i = 0; i < 5; i++) {
+        CommandScheduler.getInstance().run();
+      }
+      assertEquals(run, safety.get());
+    }
   }
 }

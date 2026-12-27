@@ -7,6 +7,14 @@ sidebar_position: 100
 Versions follow `<season>.<minor>.<patch>`. Every release is on
 [GitHub](https://github.com/23Daniel3/Ciprix/releases), where the full changelog lives.
 
+## Unreleased
+
+- `VirtualSubsystem`: a periodic base class with no scheduler requirements, registered with `RobotLoop`.
+- `CommandUtils.withTimeoutThen(command, seconds, onTimeout)`: a time limit for any command that runs a safety action when it is hit.
+- `BasicMotorBase.setOutputRange(min, max)`: changes the output range at runtime. Percent requests are remapped into the range.
+- `LockedMotorDetector.reverseBriefly(...)`: a command that reverses a locked motor for a set time.
+- `templates/skeleton/advantagescope/`: an AdvantageScope robot folder with `config.json` and a README (no `model.glb` yet).
+
 ## 2026.3.0
 
 The final Ciprix release for the 2026 season. Setup is simpler: one vendordep and one base class.
