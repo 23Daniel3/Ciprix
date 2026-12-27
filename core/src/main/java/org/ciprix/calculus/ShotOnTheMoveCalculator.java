@@ -42,7 +42,12 @@ public class ShotOnTheMoveCalculator {
       double shooterOffsetMeters,
       double rpmSmootherAlpha) {}
 
-  private final String logPrefix;
+  private final String distanceKey;
+  private final String radialVelocityKey;
+  private final String tangentialVelocityKey;
+  private final String timeOfFlightKey;
+  private final String aimAngleDegKey;
+  private final String rpmKey;
   private final Function<Pose2d, Translation2d> targetResolver;
   private final LoggedTunableMap flywheelMap;
   private final LoggedTunableNumber aimScalar;
@@ -62,7 +67,12 @@ public class ShotOnTheMoveCalculator {
       LoggedTunableNumber shooterEfficiency,
       Config config) {
 
-    this.logPrefix = logPrefix;
+    this.distanceKey = logPrefix + "/Distance";
+    this.radialVelocityKey = logPrefix + "/RadialVelocity";
+    this.tangentialVelocityKey = logPrefix + "/TangentialVelocity";
+    this.timeOfFlightKey = logPrefix + "/TimeOfFlight";
+    this.aimAngleDegKey = logPrefix + "/AimAngleDeg";
+    this.rpmKey = logPrefix + "/RPM";
     this.targetResolver = targetResolver;
     this.flywheelMap = flywheelMap;
     this.aimScalar = aimScalar;
@@ -140,11 +150,11 @@ public class ShotOnTheMoveCalculator {
       double timeOfFlight,
       Rotation2d aimAngle,
       double rpm) {
-    Logger.recordOutput(logPrefix + "/Distance", distance);
-    Logger.recordOutput(logPrefix + "/RadialVelocity", radialVelocity);
-    Logger.recordOutput(logPrefix + "/TangentialVelocity", tangentialVelocity);
-    Logger.recordOutput(logPrefix + "/TimeOfFlight", timeOfFlight);
-    Logger.recordOutput(logPrefix + "/AimAngleDeg", aimAngle.getDegrees());
-    Logger.recordOutput(logPrefix + "/RPM", rpm);
+    Logger.recordOutput(distanceKey, distance);
+    Logger.recordOutput(radialVelocityKey, radialVelocity);
+    Logger.recordOutput(tangentialVelocityKey, tangentialVelocity);
+    Logger.recordOutput(timeOfFlightKey, timeOfFlight);
+    Logger.recordOutput(aimAngleDegKey, aimAngle.getDegrees());
+    Logger.recordOutput(rpmKey, rpm);
   }
 }

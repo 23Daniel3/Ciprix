@@ -17,7 +17,9 @@ import org.littletonrobotics.junction.Logger;
 public class CANHealthMonitor {
 
   private final List<CANDeviceStatus> devices;
-  private final String canName;
+  private final String healthyKey;
+  private final String faultMessageKey;
+  private final String[] connectedKeys;
 
   /**
    * Creates a CAN health monitor using the physical connection order.
@@ -25,8 +27,14 @@ public class CANHealthMonitor {
    * @param devices Devices ordered according to the physical CAN chain
    */
   public CANHealthMonitor(String canName, CANDeviceStatus... devices) {
-    this.canName = canName;
     this.devices = Arrays.asList(devices);
+    // Keys built once: checkHealth() runs every cycle.
+    this.healthyKey = "CAN/" + canName + "/Healthy/";
+    this.faultMessageKey = "CAN/" + canName + "/FaultMessage/";
+    this.connectedKeys = new String[devices.length];
+    for (int i = 0; i < devices.length; i++) {
+      connectedKeys[i] = "CAN/" + canName + "/Devices/" + devices[i].deviceName + "/Connected";
+    }
   }
 
   /**
@@ -64,14 +72,12 @@ public class CANHealthMonitor {
     }
 
     // AdvantageKit logging
-    Logger.recordOutput("CAN/" + canName + "/Healthy/", canHealthy);
-    Logger.recordOutput("CAN/" + canName + "/FaultMessage/", faultMessage);
+    Logger.recordOutput(healthyKey, canHealthy);
+    Logger.recordOutput(faultMessageKey, faultMessage);
 
     // Log per-device connectivity
-    for (CANDeviceStatus device : devices) {
-      Logger.recordOutput(
-          "CAN/" + canName + "/Devices/" + device.deviceName + "/Connected",
-          device.connected.getAsBoolean());
+    for (int i = 0; i < devices.size(); i++) {
+      Logger.recordOutput(connectedKeys[i], devices.get(i).connected.getAsBoolean());
     }
   }
 

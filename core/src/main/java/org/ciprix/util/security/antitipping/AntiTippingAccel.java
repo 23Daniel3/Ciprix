@@ -28,6 +28,9 @@ import org.littletonrobotics.junction.Logger;
  */
 public class AntiTippingAccel {
 
+  // A constant, so the keys are built by the compiler and not in every cycle.
+  private static final String LOG_ROOT = "Subsystems/Drivetrain/AntiTip/";
+
   // =========================================================================
   // 1. CONFIGURATION (Tuning Parameters)
   // =========================================================================
@@ -374,15 +377,14 @@ public class AntiTippingAccel {
 
   private void logState() {
     if (lastState == null) return;
-    String root = "Subsystems/Drivetrain/AntiTip/";
-    Logger.recordOutput(root + "Risk", lastState.riskScore);
-    Logger.recordOutput(root + "IsTipping", lastState.isTipping);
-    Logger.recordOutput(root + "InclinationDeg", lastState.inclinationMagnitudeDeg);
-    Logger.recordOutput(root + "Limit/MaxAccel", lastState.appliedMaxAccel);
-    Logger.recordOutput(root + "Correction/Vx", lastState.correctionSpeeds.vxMetersPerSecond);
-    Logger.recordOutput(root + "Correction/Vy", lastState.correctionSpeeds.vyMetersPerSecond);
-    Logger.recordOutput(root + "EstimatedAccel/X", lastState.estimatedAx);
-    Logger.recordOutput(root + "EstimatedAccel/Y", lastState.estimatedAy);
+    Logger.recordOutput(LOG_ROOT + "Risk", lastState.riskScore);
+    Logger.recordOutput(LOG_ROOT + "IsTipping", lastState.isTipping);
+    Logger.recordOutput(LOG_ROOT + "InclinationDeg", lastState.inclinationMagnitudeDeg);
+    Logger.recordOutput(LOG_ROOT + "Limit/MaxAccel", lastState.appliedMaxAccel);
+    Logger.recordOutput(LOG_ROOT + "Correction/Vx", lastState.correctionSpeeds.vxMetersPerSecond);
+    Logger.recordOutput(LOG_ROOT + "Correction/Vy", lastState.correctionSpeeds.vyMetersPerSecond);
+    Logger.recordOutput(LOG_ROOT + "EstimatedAccel/X", lastState.estimatedAx);
+    Logger.recordOutput(LOG_ROOT + "EstimatedAccel/Y", lastState.estimatedAy);
   }
 
   /** Helper record to pass data between pipeline steps without polluting global state */

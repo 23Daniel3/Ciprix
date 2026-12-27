@@ -6,14 +6,16 @@ import org.littletonrobotics.junction.Logger;
 
 public class CANBusStatusLogger {
   private final CANBus bus;
+  private final String key;
 
   public CANBusStatusLogger(String name) {
     bus = new CANBus(name);
+    key = "CANBusStatus/" + bus.getName();
   }
 
   public void logStatus() {
     var status = bus.getStatus();
-    Logger.recordOutput("CANBusStatus/" + bus.getName(), status.Status);
-    SmartDashboard.putString("CANBusStatus/" + bus.getName(), status.Status.getName());
+    Logger.recordOutput(key, status.Status);
+    SmartDashboard.putString(key, status.Status.getName());
   }
 }
