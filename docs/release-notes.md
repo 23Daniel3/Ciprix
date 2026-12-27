@@ -14,6 +14,8 @@ Versions follow `<season>.<minor>.<patch>`. Every release is on
 - `BasicMotorBase.setOutputRange(min, max)`: changes the output range at runtime. Percent requests are remapped into the range.
 - `LockedMotorDetector.reverseBriefly(...)`: a command that reverses a locked motor for a set time.
 - `templates/skeleton/advantagescope/`: an AdvantageScope robot folder with `config.json` and a README (no `model.glb` yet).
+- Vendor firmware simulation: `TalonFXMechanismSim.attach` and `SparkMechanismSim.attach` drive the real TalonFX and SPARK objects in simulation.
+- Fixes: the Limelight reads every image and follows the heartbeat; the log start time is recorded as `BootTime` (was `BuildTime`); fewer allocations in the loop.
 
 ## 2026.3.0
 
