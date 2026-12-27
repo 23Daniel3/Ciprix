@@ -15,17 +15,16 @@ public class CANStatusLogger {
   private final List<DeviceStatusInfo> devices = new ArrayList<>();
 
   private static class DeviceStatusInfo {
-    private final String name;
     private final TalonFX talon;
-    private final int deviceId;
-    private final String canBus;
+    private final String logKey;
+    private final String dashboardKey;
     private final StatusSignal<?> supplyVoltage;
 
     public DeviceStatusInfo(String name, TalonFX talon, int deviceId, String canBus) {
-      this.name = name;
       this.talon = talon;
-      this.deviceId = deviceId;
-      this.canBus = canBus;
+      // Keys built once: updateCanStatus() runs every cycle.
+      this.logKey = "CANstatus/" + name + "ID" + deviceId;
+      this.dashboardKey = "CAN/" + canBus + "/" + name + "ID" + deviceId;
       this.supplyVoltage = talon.getSupplyVoltage();
 
       if (this.supplyVoltage != null) {
@@ -84,15 +83,14 @@ public class CANStatusLogger {
     // Check each device status
     for (int i = 0; i < devices.size(); i++) {
       DeviceStatusInfo device = devices.get(i);
-      String deviceName = device.name + "ID" + device.deviceId;
       boolean isConnected = false;
 
       if (device.talon != null && device.supplyVoltage != null) {
         isConnected = (device.supplyVoltage.getStatus() == StatusCode.OK);
       }
 
-      Logger.recordOutput("CANstatus/" + deviceName, isConnected);
-      SmartDashboard.putBoolean("CAN/" + device.canBus + "/" + deviceName, isConnected);
+      Logger.recordOutput(device.logKey, isConnected);
+      SmartDashboard.putBoolean(device.dashboardKey, isConnected);
     }
   }
 }

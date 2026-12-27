@@ -6,6 +6,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,10 +39,30 @@ public final class VisionProcessor {
   private final MeasurementConsumer consumer;
   private VisionFilter filter;
   private VisionStdDevs stdDevs;
-  private final Map<String, Double> lastTimestamps = new HashMap<>();
-  private final Map<String, Integer> acceptedCounts = new HashMap<>();
-  private final Map<String, Integer> rejectedCounts = new HashMap<>();
+  private final Map<String, Camera> cameras = new HashMap<>();
   private double lastAcceptedTime = Double.NEGATIVE_INFINITY;
+
+  /** State and log keys of one camera, built once so the loop does not concatenate strings. */
+  private static final class Camera {
+    final double[] lastTimestamps = new double[PoseObservation.Type.values().length];
+    int acceptedTotal;
+    int rejectedTotal;
+    final String acceptedPosesKey;
+    final String rejectedPosesKey;
+    final String acceptedCountKey;
+    final String rejectedCountKey;
+    final String lastRejectionKey;
+
+    Camera(String name) {
+      Arrays.fill(lastTimestamps, Double.NEGATIVE_INFINITY);
+      String prefix = "Vision/" + name + "/";
+      acceptedPosesKey = prefix + "AcceptedPoses";
+      rejectedPosesKey = prefix + "RejectedPoses";
+      acceptedCountKey = prefix + "AcceptedCount";
+      rejectedCountKey = prefix + "RejectedCount";
+      lastRejectionKey = prefix + "LastRejection";
+    }
+  }
 
   /**
    * @param filter rules that decide which poses are used
@@ -92,6 +113,11 @@ public final class VisionProcessor {
       double robotSpeed,
       Pose2d estimatedPose) {
     double now = RobotClock.now();
+    Camera state = cameras.get(camera);
+    if (state == null) {
+      state = new Camera(camera);
+      cameras.put(camera, state);
+    }
     VisionFilter.Context context =
         new VisionFilter.Context(yawRateRadPerSec, estimatedPose, hasRecentPose(now));
     List<Pose3d> accepted = new ArrayList<>();
@@ -102,14 +128,14 @@ public final class VisionProcessor {
       if (observation == null) {
         continue;
       }
-      String key = camera + "/" + observation.type();
-      double last = lastTimestamps.getOrDefault(key, Double.NEGATIVE_INFINITY);
+      int type = observation.type().ordinal();
+      double last = state.lastTimestamps[type];
       Rejection rejection =
           observation.timestamp() <= last
               ? Rejection.DUPLICATE
               : filter.check(observation, context);
       if (rejection != Rejection.DUPLICATE) {
-        lastTimestamps.put(key, observation.timestamp());
+        state.lastTimestamps[type] = observation.timestamp();
       }
       if (rejection == Rejection.NONE) {
         lastAcceptedTime = now;
@@ -126,15 +152,14 @@ public final class VisionProcessor {
       }
     }
 
-    String prefix = "Vision/" + camera + "/";
-    int acceptedTotal = acceptedCounts.merge(camera, accepted.size(), Integer::sum);
-    int rejectedTotal = rejectedCounts.merge(camera, rejected.size(), Integer::sum);
-    Logger.recordOutput(prefix + "AcceptedPoses", accepted.toArray(NO_POSES));
-    Logger.recordOutput(prefix + "RejectedPoses", rejected.toArray(NO_POSES));
-    Logger.recordOutput(prefix + "AcceptedCount", acceptedTotal);
-    Logger.recordOutput(prefix + "RejectedCount", rejectedTotal);
+    state.acceptedTotal += accepted.size();
+    state.rejectedTotal += rejected.size();
+    Logger.recordOutput(state.acceptedPosesKey, accepted.toArray(NO_POSES));
+    Logger.recordOutput(state.rejectedPosesKey, rejected.toArray(NO_POSES));
+    Logger.recordOutput(state.acceptedCountKey, state.acceptedTotal);
+    Logger.recordOutput(state.rejectedCountKey, state.rejectedTotal);
     if (lastRejection != Rejection.NONE) {
-      Logger.recordOutput(prefix + "LastRejection", lastRejection.name());
+      Logger.recordOutput(state.lastRejectionKey, lastRejection.name());
     }
     return accepted.size();
   }

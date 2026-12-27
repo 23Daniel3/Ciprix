@@ -40,12 +40,16 @@ public class AprilTagVision extends SubsystemBase {
 
   private static final class Camera {
     final String name;
+    final String logKey;
+    final String tagPosesKey;
     final VisionIO io;
     final double stdDevFactor;
     final VisionIO.VisionIOInputs inputs = new VisionIO.VisionIOInputs();
 
     Camera(String name, VisionIO io, double stdDevFactor) {
       this.name = name;
+      this.logKey = "Vision/" + name;
+      this.tagPosesKey = logKey + "/TagPoses";
       this.io = io;
       this.stdDevFactor = stdDevFactor;
     }
@@ -164,7 +168,7 @@ public class AprilTagVision extends SubsystemBase {
 
     for (Camera camera : cameras) {
       camera.io.updateInputs(camera.inputs);
-      Logger.processInputs("Vision/" + camera.name, camera.inputs);
+      Logger.processInputs(camera.logKey, camera.inputs);
       if (enabled) {
         processor.process(
             camera.name, camera.inputs, camera.stdDevFactor, yawRate, speed, estimate);
@@ -174,7 +178,7 @@ public class AprilTagVision extends SubsystemBase {
         for (int id : camera.inputs.tagIds) {
           layout.get().getTagPose(id).ifPresent(tagPoses::add);
         }
-        Logger.recordOutput("Vision/" + camera.name + "/TagPoses", tagPoses.toArray(new Pose3d[0]));
+        Logger.recordOutput(camera.tagPosesKey, tagPoses.toArray(new Pose3d[0]));
       }
     }
     Logger.recordOutput("Vision/Enabled", enabled);
