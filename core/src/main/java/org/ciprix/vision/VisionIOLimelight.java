@@ -6,8 +6,10 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.networktables.DoubleArrayPublisher;
 import edu.wpi.first.networktables.DoubleArraySubscriber;
 import edu.wpi.first.networktables.DoubleSubscriber;
+import edu.wpi.first.networktables.IntegerSubscriber;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.PubSubOption;
 import edu.wpi.first.networktables.TimestampedDoubleArray;
 import edu.wpi.first.wpilibj.RobotController;
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ public class VisionIOLimelight implements VisionIO {
 
   private final Supplier<Rotation2d> robotHeading;
   private final DoubleArrayPublisher orientationPublisher;
-  private final DoubleSubscriber latencySubscriber;
+  private final IntegerSubscriber heartbeatSubscriber;
   private final DoubleSubscriber txSubscriber;
   private final DoubleSubscriber tySubscriber;
   private final DoubleArraySubscriber megatag1Subscriber;
@@ -53,17 +55,25 @@ public class VisionIOLimelight implements VisionIO {
     this.robotHeading = robotHeading;
     NetworkTable table = NetworkTableInstance.getDefault().getTable(name);
     orientationPublisher = table.getDoubleArrayTopic("robot_orientation_set").publish();
-    latencySubscriber = table.getDoubleTopic("tl").subscribe(0.0);
+    // "hb" grows by one in every image ("tl" can repeat, and repeated values are not updates).
+    heartbeatSubscriber = table.getIntegerTopic("hb").subscribe(0);
     txSubscriber = table.getDoubleTopic("tx").subscribe(0.0);
     tySubscriber = table.getDoubleTopic("ty").subscribe(0.0);
-    megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[0]);
-    megatag2Subscriber = table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[0]);
+    megatag1Subscriber = subscribePoses(table, "botpose_wpiblue");
+    megatag2Subscriber = subscribePoses(table, "botpose_orb_wpiblue");
+  }
+
+  /** By default a subscriber queue holds one value only: ask for every image. */
+  private static DoubleArraySubscriber subscribePoses(NetworkTable table, String topic) {
+    return table
+        .getDoubleArrayTopic(topic)
+        .subscribe(new double[0], PubSubOption.sendAll(true), PubSubOption.keepDuplicates(true));
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
     double sinceLastImage =
-        (RobotController.getFPGATime() - latencySubscriber.getLastChange()) * 1.0e-6;
+        (RobotController.getFPGATime() - heartbeatSubscriber.getLastChange()) * 1.0e-6;
     inputs.connected = sinceLastImage < DISCONNECTED_AFTER_SECONDS;
     inputs.latestTargetObservation =
         new TargetObservation(
