@@ -48,8 +48,8 @@ TalonFXMechanismSim.attach(motor, SimMechanism.roller(DCMotor.getKrakenX60(1), 3
 SparkMechanismSim.attach(motor, SimMechanism.flywheel(DCMotor.getNeoVortex(1), 1.0, 0.004));
 ```
 
-It updates by itself every cycle and draws from the battery. Call it only in simulation. The
-skeleton template's `RollerIOSim` does this. For followers use `.withFollowers(n)`. Not
+It updates by itself every cycle and draws from the battery. Call it only in simulation.
+For followers use `.withFollowers(n)`. Not
 simulated: Talon FXS, Phoenix 5 controllers, CANcoder feedback and the followers' own inputs.
 
 | | `MotorIOSim` | Vendor firmware sim |
