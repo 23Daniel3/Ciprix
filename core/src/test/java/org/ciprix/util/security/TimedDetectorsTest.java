@@ -12,6 +12,10 @@ import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj.simulation.SimHooks;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -180,5 +184,26 @@ class TimedDetectorsTest {
     assertFalse(detector.update(true, 0.0));
     assertFalse(detector.getAsBoolean());
     assertTrue(detector.asTrigger() == detector.asTrigger());
+  }
+
+  @Test
+  void reverseBrieflyDrivesBackwardsForTheTimeThenStops() {
+    CommandScheduler.getInstance().cancelAll();
+    List<Double> outputs = new ArrayList<>();
+    Command reverse =
+        LockedMotorDetector.reverseBriefly(outputs::add, () -> outputs.add(0.0), -0.3, 0.4);
+
+    CommandScheduler.getInstance().schedule(reverse);
+    CommandScheduler.getInstance().run();
+    assertEquals(List.of(-0.3), outputs);
+
+    SimHooks.stepTiming(0.3);
+    CommandScheduler.getInstance().run();
+    assertTrue(reverse.isScheduled());
+
+    SimHooks.stepTiming(0.2);
+    CommandScheduler.getInstance().run();
+    assertFalse(reverse.isScheduled());
+    assertEquals(List.of(-0.3, 0.0), outputs);
   }
 }
