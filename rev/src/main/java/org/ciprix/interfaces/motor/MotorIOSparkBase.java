@@ -498,6 +498,23 @@ public abstract class MotorIOSparkBase extends MotorBase {
     configureRuntime(delta);
   }
 
+  // Read by the simulation of this controller.
+  MotorConfig simConfig() {
+    return getConfig();
+  }
+
+  boolean simBrakeMode() {
+    return isBrakeMode();
+  }
+
+  double simCurrentLimitAmps() {
+    return getCurrentLimitAmps();
+  }
+
+  FeedbackSensorType simSensorType() {
+    return sensorType;
+  }
+
   // ---------------------------------------------------------------------------
   // Extra sensors
   // ---------------------------------------------------------------------------

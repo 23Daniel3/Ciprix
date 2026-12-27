@@ -384,6 +384,19 @@ public class MotorIOTalonFX extends MotorBase {
     motor.getConfigurator().apply(talonConfig.Voltage, TalonConfigs.RUNTIME_TIMEOUT_SECONDS);
   }
 
+  // Read by the simulation of this controller.
+  MotorConfig simConfig() {
+    return getConfig();
+  }
+
+  boolean simBrakeMode() {
+    return isBrakeMode();
+  }
+
+  double simCurrentLimitAmps() {
+    return getCurrentLimitAmps();
+  }
+
   /** The Phoenix 6 object, for features this class does not cover (Orchestra, for example). */
   public TalonFX getTalon() {
     return motor;

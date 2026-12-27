@@ -37,6 +37,26 @@ SPARK's (kV in V/RPM, as in the REV Hardware Client).
 To test how the robot reacts to problems: `setConnected(false)`, `setFaults("...")` and
 `setTemperatureCelsius(95)` trigger the same alerts as the real robot.
 
+## Vendor firmware simulation
+
+To run the **same** `MotorIOTalonFX` / `MotorIOSparkMax` / `MotorIOSparkFlex` objects as on the
+robot, attach a mechanism to them in simulation. The controller loop is then the vendor's
+simulated firmware (Phoenix 6 `TalonFXSimState`, REVLib `SparkSim`) instead of `MotorIOSim`:
+
+```java
+TalonFXMechanismSim.attach(motor, SimMechanism.roller(DCMotor.getKrakenX60(1), 3.0, 0.001));
+SparkMechanismSim.attach(motor, SimMechanism.flywheel(DCMotor.getNeoVortex(1), 1.0, 0.004));
+```
+
+It updates by itself every cycle and draws from the battery. Call it only in simulation. The
+skeleton template's `RollerIOSim` does this. For followers use `.withFollowers(n)`. Not
+simulated: Talon FXS, Phoenix 5 controllers, CANcoder feedback and the followers' own inputs.
+
+| | `MotorIOSim` | Vendor firmware sim |
+| --- | --- | --- |
+| Controller | library imitation | vendor's simulated firmware |
+| Timing | deterministic, runs without the HAL | real time (Talon), needs vendor natives |
+
 ## Battery
 
 Every simulated motor adds its current draw to `SimBattery`, which sags the voltage like a real
