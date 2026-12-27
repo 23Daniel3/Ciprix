@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Release notes | Ciprix</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://23daniel3.github.io/Ciprix/docs/release-notes"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Release notes | Ciprix"><meta data-rh="true" name="description" content="Versions follow ... Every release is on"><meta data-rh="true" property="og:description" content="Versions follow ... Every release is on"><link data-rh="true" rel="icon" href="/Ciprix/docs/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://23daniel3.github.io/Ciprix/docs/release-notes"><link data-rh="true" rel="alternate" href="https://23daniel3.github.io/Ciprix/docs/release-notes" hreflang="en"><link data-rh="true" rel="alternate" href="https://23daniel3.github.io/Ciprix/docs/release-notes" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Release notes","item":"https://23daniel3.github.io/Ciprix/docs/release-notes"}]}</script><link rel="stylesheet" href="/Ciprix/docs/assets/css/styles.bda67b9f.css">
-<script src="/Ciprix/docs/assets/js/runtime~main.52935080.js" defer="defer"></script>
+<script src="/Ciprix/docs/assets/js/runtime~main.9d680937.js" defer="defer"></script>
 <script src="/Ciprix/docs/assets/js/main.5b6ad094.js" defer="defer"></script>
 </head>
 <body>
@@ -21,6 +21,8 @@
 <li class=""><code>BasicMotorBase.setOutputRange(min, max)</code>: changes the output range at runtime. Percent requests are remapped into the range.</li>
 <li class=""><code>LockedMotorDetector.reverseBriefly(...)</code>: a command that reverses a locked motor for a set time.</li>
 <li class=""><code>templates/skeleton/advantagescope/</code>: an AdvantageScope robot folder with <code>config.json</code> and a README (no <code>model.glb</code> yet).</li>
+<li class="">Vendor firmware simulation: <code>TalonFXMechanismSim.attach</code> and <code>SparkMechanismSim.attach</code> drive the real TalonFX and SPARK objects in simulation.</li>
+<li class="">Fixes: the Limelight reads every image and follows the heartbeat; the log start time is recorded as <code>BootTime</code> (was <code>BuildTime</code>); fewer allocations in the loop.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="202630">2026.3.0<a href="#202630" class="hash-link" aria-label="Direct link to 2026.3.0" title="Direct link to 2026.3.0" translate="no">​</a></h2>
 <p>The final Ciprix release for the 2026 season. Setup is simpler: one vendordep and one base class.
